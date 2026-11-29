@@ -6,9 +6,9 @@
 # Agents not listed inherit from the "_default" key for that provider.
 #
 # Agent tiers:
-#   capable: complex reasoning, large context (detection, parser, notebook, investigation, shadow hunting, enrichment, hunt investigator, hunt reviewer)
-#   fast:    high-throughput / low-latency (query, summarize, tuning, validation, ai_pipe, hunt recheck)
-#   mid:     moderate complexity (dashboard, timeline, parser_edit, shadow_narrative)
+#   capable: top model per provider (detection, parser, parser_edit, notebook, investigation, shadow hunting, enrichment, hunt investigator, hunt reviewer)
+#   fast:    high-throughput / low-latency; a mid model, never the smallest one (query, summarize, tuning, validation, ai_pipe, hunt recheck)
+#   mid:     moderate complexity (dashboard, timeline, shadow_narrative)
 #
 # Note: max_tokens are intentionally high: SIEM agents work with large log payloads,
 # detection rule sets, and multi-event timelines that can easily fill 16-32K+ tokens.
@@ -29,39 +29,39 @@ providers:
       max_tokens: 16384
       temperature: 0.7
     capable:
-      model_id: anthropic/claude-sonnet-5-5
+      model_id: anthropic/claude-opus-5-5
       max_tokens: 32768
       temperature: 0.5
     fast:
-      model_id: anthropic/claude-haiku-5-5
+      model_id: anthropic/claude-sonnet-5-5
       max_tokens: 16384
       temperature: 0.3
 
   google:
     _default:
-      model_id: gemini/gemini-3.1-pro-preview
+      model_id: gemini/gemini-4-neon
       max_tokens: 16384
       temperature: 0.7
     capable:
-      model_id: gemini/gemini-3.1-pro-preview
+      model_id: gemini/gemini-4-carbon
       max_tokens: 32768
       temperature: 0.5
     fast:
-      model_id: gemini/gemini-3.5-flash-lite
+      model_id: gemini/gemini-4-neon
       max_tokens: 16384
       temperature: 0.3
 
   openai:
     _default:
-      model_id: openai/gpt-5.6-sol
+      model_id: openai/gpt-6.2-sol
       max_tokens: 16384
       temperature: 0.7
     capable:
-      model_id: openai/gpt-5.6-sol
+      model_id: openai/gpt-6.2-astra
       max_tokens: 32768
       temperature: 0.5
     fast:
-      model_id: openai/gpt-5.6-luna
+      model_id: openai/gpt-6.2-sol
       max_tokens: 16384
       temperature: 0.3
 
@@ -71,11 +71,11 @@ providers:
       max_tokens: 16384
       temperature: 0.7
     capable:
-      model_id: bedrock/global.anthropic.claude-sonnet-5-5
+      model_id: bedrock/global.anthropic.claude-opus-5-5
       max_tokens: 32768
       temperature: 0.5
     fast:
-      model_id: bedrock/global.anthropic.claude-haiku-5-5
+      model_id: bedrock/global.anthropic.claude-sonnet-5-5
       max_tokens: 16384
       temperature: 0.3
 
