@@ -6,9 +6,11 @@
 # Agents not listed inherit from the "_default" key for that provider.
 #
 # Agent tiers:
-#   capable: complex reasoning, large context (detection, parser, notebook, investigation, shadow hunting, enrichment, hunt investigator, hunt reviewer)
-#   fast:    high-throughput / low-latency (query, summarize, tuning, validation, ai_pipe, hunt recheck)
-#   mid:     moderate complexity (dashboard, timeline, parser_edit, shadow_narrative)
+#   capable: top model per provider (parser, parser_edit)
+#   fast:    quick interactive and high-volume work, on a standard (never smallest) model
+#            (query, query_correction, query_best_practices, summarize, concierge, tuning_hint,
+#             udm_validation, closure_summary, hunt_recheck, ai_pipe, tuning_auto)
+#   mid:     the _default model: detection, investigation, hunts, notebook, dashboard, timeline, ...
 #
 # Note: max_tokens are intentionally high: SIEM agents work with large log payloads,
 # detection rule sets, and multi-event timelines that can easily fill 16-32K+ tokens.
@@ -25,57 +27,68 @@
 providers:
   anthropic:
     _default:
-      model_id: anthropic/claude-sonnet-5-5
-      max_tokens: 16384
+      model_id: anthropic/claude-opus-5-5
+      max_tokens: 32768
       temperature: 0.7
     capable:
-      model_id: anthropic/claude-sonnet-5-5
+      model_id: anthropic/claude-fable-5-2
       max_tokens: 32768
       temperature: 0.5
     fast:
-      model_id: anthropic/claude-haiku-5-5
+      model_id: anthropic/claude-sonnet-5-5
       max_tokens: 16384
       temperature: 0.3
 
   google:
     _default:
-      model_id: gemini/gemini-3.1-pro-preview
-      max_tokens: 16384
+      model_id: gemini/gemini-4-argon
+      max_tokens: 32768
       temperature: 0.7
     capable:
-      model_id: gemini/gemini-3.1-pro-preview
+      model_id: gemini/gemini-4-carbon
       max_tokens: 32768
       temperature: 0.5
     fast:
-      model_id: gemini/gemini-3.5-flash-lite
+      model_id: gemini/gemini-4-neon
       max_tokens: 16384
       temperature: 0.3
 
   openai:
+    # model_id is what every nano version uses. nano 2.0.38+ uses `preferred`
+    # when it meets min_nano_version (GPT-6.x needs the Responses API, 2.0.37+).
     _default:
       model_id: openai/gpt-5.6-sol
-      max_tokens: 16384
-      temperature: 0.7
+      max_tokens: 32768
+      temperature: 0.5
+      preferred:
+        model_id: openai/gpt-6.2-astra
+        min_nano_version: 2.0.38
     capable:
       model_id: openai/gpt-5.6-sol
       max_tokens: 32768
       temperature: 0.5
+      preferred:
+        model_id: openai/gpt-6.2-astra
+        min_nano_version: 2.0.38
     fast:
-      model_id: openai/gpt-5.6-luna
+      model_id: openai/gpt-5.6-terra
       max_tokens: 16384
       temperature: 0.3
+      preferred:
+        model_id: openai/gpt-6.2-sol
+        min_nano_version: 2.0.38
 
   bedrock:
     _default:
-      model_id: bedrock/global.anthropic.claude-sonnet-5-5
-      max_tokens: 16384
+      model_id: bedrock/global.anthropic.claude-opus-5-5
+      max_tokens: 32768
       temperature: 0.7
     capable:
-      model_id: bedrock/global.anthropic.claude-sonnet-5-5
+      model_id: bedrock/global.anthropic.claude-fable-5-2
       max_tokens: 32768
       temperature: 0.5
     fast:
-      model_id: bedrock/global.anthropic.claude-haiku-5-5
+      model_id: bedrock/global.anthropic.claude-sonnet-5-5
       max_tokens: 16384
       temperature: 0.3
 
@@ -104,27 +117,27 @@ providers:
 # Map each agent to a tier
 agents:
   query: fast
-  detection: capable
+  detection: mid
   parser: capable
   parser_edit: capable
   summarize: fast
   dashboard: mid
   timeline: mid
-  notebook: capable
+  notebook: mid
   query_correction: fast
   query_best_practices: fast
-  investigation: capable
-  shadow_hunting: capable
+  investigation: mid
+  shadow_hunting: mid
   shadow_narrative: mid
   # Hunts v2 (NAN-5543), shipped since v2.0.32. nano seeds these rows as
   # catalog-managed, so listing them here retargets them on the next sync.
   hunt_recheck: fast
-  hunt_investigator: capable
-  hunt_reviewer: capable
+  hunt_investigator: mid
+  hunt_reviewer: mid
   closure_summary: fast
   tuning_auto: fast
   tuning_hint: fast
   concierge: fast
-  enrichment_codegen: capable
+  enrichment_codegen: mid
   udm_validation: fast
   ai_pipe: fast

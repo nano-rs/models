@@ -37,3 +37,19 @@ Provider prefixes: `anthropic/`, `bedrock/`, `gemini/`, `openai/`, `workers-ai/`
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+### Newer models for newer nano versions (`preferred`)
+
+A tier in `agent_defaults.yaml` can name a newer model that only recent nano versions can run:
+
+```yaml
+capable:
+  model_id: openai/gpt-5.6-sol          # every nano version uses this
+  preferred:
+    model_id: openai/gpt-6.2-astra      # nano 2.0.38+ uses this instead
+    min_nano_version: 2.0.38
+```
+
+nano 2.0.38 and later use `preferred` when the install's version is at least `min_nano_version`, and `model_id` otherwise. Older versions ignore `preferred` and always use `model_id`, so `model_id` must be a model every supported version can call.
+
+Leaving `reasoning_effort` out of a tier keeps an agent's current effort only while its model stays the same.
