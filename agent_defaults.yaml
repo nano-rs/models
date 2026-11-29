@@ -6,9 +6,9 @@
 # Agents not listed inherit from the "_default" key for that provider.
 #
 # Agent tiers:
-#   capable: top model per provider (Fable on Anthropic) (detection, parser, parser_edit, notebook, investigation, shadow hunting, enrichment, hunt investigator, hunt reviewer)
-#   fast:    high-throughput / low-latency; a mid model, never the smallest one (query, summarize, tuning, validation, ai_pipe, hunt recheck)
-#   mid:     moderate complexity (dashboard, timeline, shadow_narrative)
+#   capable: top model per provider (parser, parser_edit)
+#   fast:    high-volume background work (ai_pipe, tuning_auto)
+#   mid:     everything else (detection, investigation, hunts, notebook, query, summarize, ...)
 #
 # Note: max_tokens are intentionally high: SIEM agents work with large log payloads,
 # detection rule sets, and multi-event timelines that can easily fill 16-32K+ tokens.
@@ -103,28 +103,28 @@ providers:
 
 # Map each agent to a tier
 agents:
-  query: fast
-  detection: capable
+  query: mid
+  detection: mid
   parser: capable
   parser_edit: capable
-  summarize: fast
+  summarize: mid
   dashboard: mid
   timeline: mid
-  notebook: capable
-  query_correction: fast
-  query_best_practices: fast
-  investigation: capable
-  shadow_hunting: capable
+  notebook: mid
+  query_correction: mid
+  query_best_practices: mid
+  investigation: mid
+  shadow_hunting: mid
   shadow_narrative: mid
   # Hunts v2 (NAN-5543), shipped since v2.0.32. nano seeds these rows as
   # catalog-managed, so listing them here retargets them on the next sync.
-  hunt_recheck: fast
-  hunt_investigator: capable
-  hunt_reviewer: capable
-  closure_summary: fast
+  hunt_recheck: mid
+  hunt_investigator: mid
+  hunt_reviewer: mid
+  closure_summary: mid
   tuning_auto: fast
-  tuning_hint: fast
-  concierge: fast
-  enrichment_codegen: capable
-  udm_validation: fast
+  tuning_hint: mid
+  concierge: mid
+  enrichment_codegen: mid
+  udm_validation: mid
   ai_pipe: fast
