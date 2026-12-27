@@ -92,19 +92,25 @@ providers:
       max_tokens: 16384
       temperature: 0.3
 
-  # Cloudflare Workers AI (GLM-5.3), the low-cost default.
-  # capable/mid fall back to _default; fast (query, summarize, tuning, ...) uses
-  # DeepSeek V4.1 Flash because query building is latency-sensitive.
+  # Cloudflare Workers AI — low-cost default.
+  # GLM-5.3 handles general mid-tier agents (detection, investigation, hunts,
+  # notebook, shadow, ...) with reasoning_effort: low to avoid unbounded
+  # thinking-token timeouts (150-360s). DeepSeek V4.1 Flash handles both
+  # `capable` (parser, parser_edit — 4-20s/call across multi-round Etch parser
+  # forging) and `fast` (query, summarize, tuning, ...), also with
+  # reasoning_effort: low.
   # (GLM-5.3 Flash was retired by Cloudflare on 2026-11-20.)
   workers-ai:
     _default:
       model_id: workers-ai/@cf/zai-org/glm-5.3
       max_tokens: 16384
       temperature: 0.7
+      reasoning_effort: low
     capable:
-      model_id: workers-ai/@cf/zai-org/glm-5.3
+      model_id: workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017
       max_tokens: 32768
       temperature: 0.5
+      reasoning_effort: low
     fast:
       model_id: workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017
       max_tokens: 16384
@@ -128,6 +134,7 @@ agents:
   query_best_practices: fast
   investigation: mid
   shadow_hunting: mid
+  shadow_judge: mid
   shadow_narrative: mid
   # Hunts v2 (NAN-5543), shipped since v2.0.32. nano seeds these rows as
   # catalog-managed, so listing them here retargets them on the next sync.
