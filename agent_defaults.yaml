@@ -93,31 +93,29 @@ providers:
       temperature: 0.3
 
   # Cloudflare Workers AI — low-cost default.
-  # GLM-5.3 handles general mid-tier agents (detection, investigation, hunts,
-  # notebook, shadow, ...) with reasoning_effort: low to avoid unbounded
-  # thinking-token timeouts (150-360s). DeepSeek V4.1 Flash handles both
-  # `capable` (parser, parser_edit — 4-20s/call across multi-round Etch parser
-  # forging) and `fast` (query, summarize, tuning, ...), also with
-  # reasoning_effort: low.
+  # DeepSeek V4.1 Flash (-1214) serves all three tiers (`_default`, `capable`,
+  # and `fast`) at `reasoning_effort: low`, replacing GLM-5.3 (which remains
+  # available in models.yaml as an option) and the superseded -1017 snapshot.
+  # DeepSeek V4.1 Flash reasons at `high` by default (accepts none, low, high,
+  # max); `low` keeps latency bounded across parser forging, general mid-tier
+  # agents, and interactive query building. Read by nano v2.0.37+; older builds
+  # ignore `reasoning_effort`.
   # (GLM-5.3 Flash was retired by Cloudflare on 2026-11-20.)
   workers-ai:
     _default:
-      model_id: workers-ai/@cf/zai-org/glm-5.3
+      model_id: workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214
       max_tokens: 16384
       temperature: 0.7
       reasoning_effort: low
     capable:
-      model_id: workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017
+      model_id: workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214
       max_tokens: 32768
       temperature: 0.5
       reasoning_effort: low
     fast:
-      model_id: workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017
+      model_id: workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214
       max_tokens: 16384
       temperature: 0.3
-      # DeepSeek V4.1 Flash reasons at `high` by default (accepts none, low,
-      # high, max). `low` keeps query building fast. Read by nano v2.0.37+;
-      # older builds ignore it.
       reasoning_effort: low
 
 # Map each agent to a tier
